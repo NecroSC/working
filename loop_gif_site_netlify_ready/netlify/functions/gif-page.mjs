@@ -17,7 +17,7 @@ export default async (request, context) => {
   }
 
   const endpoint = new URL("/rest/v1/gifs", base);
-  endpoint.searchParams.set("select", "slug,title,file_url,profiles(username)");
+  endpoint.searchParams.set("select", "slug,title,file_url");
   endpoint.searchParams.set("slug", `eq.${slug}`);
   endpoint.searchParams.set("limit", "1");
 
