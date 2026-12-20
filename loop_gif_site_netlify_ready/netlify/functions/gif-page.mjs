@@ -66,5 +66,5 @@ export default async (request, context) => {
 };
 
 export const config = {
-  path: "/:slug"
+  path: "/gif/:slug"
 };
