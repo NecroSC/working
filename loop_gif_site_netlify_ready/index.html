@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101014">
+  <title>Loop — GIFs for everything</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">L</span><span>loop</span></a>
+    <div class="search-wrap"><span class="search-icon">⌕</span><input id="searchInput" placeholder="Search GIFs..." autocomplete="off"></div>
+    <nav class="nav-actions">
+      <button class="text-btn" id="uploadNav">Upload</button>
+      <button class="primary-btn small" id="authNav">Log in</button>
+      <div class="account-menu hidden" id="accountMenu">
+        <button class="text-btn" id="profileNav">My GIFs</button>
+        <button class="text-btn" id="logoutBtn">Log out</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow"><span class="live-dot"></span> THE INTERNET'S REACTION LIBRARY</div>
+      <h1>Say it with a <span>GIF.</span></h1>
+      <p>Find the perfect loop, or upload one of your own.</p>
+      <div class="hero-actions">
+        <button class="primary-btn" id="exploreBtn">Explore GIFs <span>↗</span></button>
+        <button class="secondary-btn" id="heroUpload">Upload a GIF</button>
+      </div>
+      <div class="hero-note">A home for every reaction, moment, and loop.</div>
+    </section>
+
+    <section class="section-head" id="gallery">
+      <div><div class="eyebrow muted">THE COMMUNITY COLLECTION</div><h2 id="galleryTitle">Trending GIFs</h2></div>
+      <div class="result-count" id="resultCount">Loading GIFs...</div>
+    </section>
+
+    <div class="chips">
+      <button class="chip active" data-filter="all">All GIFs</button>
+      <button class="chip" data-filter="recent">Recently added</button>
+      <button class="chip" data-filter="mine">My uploads</button>
+    </div>
+
+    <section class="gif-grid" id="gifGrid">
+      <div class="loading-card">Loading the collection...</div>
+    </section>
+    <div class="empty-state hidden" id="emptyState">
+      <div class="empty-icon">↗</div><h3>No GIFs found</h3><p>Try another search, or be the first to upload one.</p>
+      <button class="primary-btn" id="emptyUpload">Upload a GIF</button>
+    </div>
+  </main>
+
+  <footer><a class="brand footer-brand" href="/"><span class="brand-mark">L</span><span>loop</span></a><span>Made for the moments words can't explain.</span><span>© <span id="year"></span> Loop</span></footer>
+
+  <div class="modal-backdrop hidden" id="authModal">
+    <section class="modal">
+      <button class="modal-close" data-close="authModal">×</button>
+      <div class="modal-brand"><span class="brand-mark">L</span></div>
+      <div class="eyebrow muted">YOUR LOOP ACCOUNT</div>
+      <h2 id="authTitle">Welcome back.</h2><p class="modal-sub" id="authSubtitle">Log in to upload and save your GIFs.</p>
+      <form id="authForm">
+        <label>Email address<input type="email" id="authEmail" required placeholder="you@example.com"></label>
+        <label>Password<input type="password" id="authPassword" minlength="6" required placeholder="At least 6 characters"></label>
+        <label id="usernameField" class="hidden">Username<input type="text" id="authUsername" maxlength="24" placeholder="Choose a username"></label>
+        <button class="primary-btn full" id="authSubmit" type="submit">Log in</button>
+      </form>
+      <div class="form-message" id="authMessage"></div>
+      <p class="switch-auth"><span id="switchText">New to Loop?</span> <button id="switchAuth">Create an account</button></p>
+    </section>
+  </div>
+
+  <div class="modal-backdrop hidden" id="uploadModal">
+    <section class="modal upload-modal">
+      <button class="modal-close" data-close="uploadModal">×</button>
+      <div class="eyebrow muted">ADD TO THE COLLECTION</div>
+      <h2>Upload a GIF.</h2><p class="modal-sub">Share a loop with everyone. GIF files only, up to 20 MB.</p>
+      <form id="uploadForm">
+        <label class="drop-zone" id="dropZone">
+          <input type="file" id="gifFile" accept="image/gif,.gif" hidden>
+          <span class="upload-symbol">↑</span><strong id="filePrompt">Choose a GIF or drop it here</strong><small>Animated GIF · Maximum 20 MB</small>
+        </label>
+        <div class="preview-wrap hidden" id="previewWrap"><img id="gifPreview" alt="GIF preview"></div>
+        <label>GIF title<input id="gifTitle" maxlength="80" required placeholder="Give your GIF a name"></label>
+        <label>Tags <input id="gifTags" maxlength="120" placeholder="funny, reaction, cat (comma separated)"></label>
+        <button class="primary-btn full" type="submit" id="uploadSubmit">Publish GIF</button>
+      </form>
+      <div class="form-message" id="uploadMessage"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
