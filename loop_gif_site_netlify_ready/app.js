@@ -1,6 +1,7 @@
 
 // ============================================
 // LOOP — GIF SHARING WEBSITE
+// Complete app.js
 // ============================================
 
 const SUPABASE_URL = "https://wivtksrlwccvgjtzhqvb.supabase.co";
@@ -12,7 +13,7 @@ const GIF_ROUTE = "/gif/";
 
 const configured =
   SUPABASE_URL.startsWith("https://") &&
-  !SUPABASE_KEY.includes("YOUR_");
+  SUPABASE_KEY.startsWith("sb_publishable_");
 
 const supabase = configured
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
@@ -33,6 +34,8 @@ let selectedFile = null;
 
 function toast(message) {
   const el = $("toast");
+  if (!el) return;
+
   el.textContent = message;
   el.classList.add("show");
 
@@ -41,16 +44,18 @@ function toast(message) {
 
 function setMessage(id, message, isError = false) {
   const el = $(id);
+  if (!el) return;
+
   el.textContent = message;
   el.style.color = isError ? "#ff8585" : "var(--accent)";
 }
 
 function openModal(id) {
-  $(id).classList.remove("hidden");
+  $(id)?.classList.remove("hidden");
 }
 
 function closeModal(id) {
-  $(id).classList.add("hidden");
+  $(id)?.classList.add("hidden");
 }
 
 function escapeHTML(value = "") {
@@ -130,16 +135,21 @@ async function refreshAccountUI() {
   $("authNav").classList.toggle("hidden", !!currentUser);
   $("accountMenu").classList.toggle("hidden", !currentUser);
 
-  if (currentUser) {
+  currentProfile = null;
+
+  if (!currentUser) return;
+
+  // Profile lookup is optional. It must not block the gallery.
+  try {
     const { data, error } = await supabase
       .from("profiles")
       .select("username")
       .eq("id", currentUser.id)
       .maybeSingle();
 
-    currentProfile = error ? null : data;
-  } else {
-    currentProfile = null;
+    if (!error) currentProfile = data;
+  } catch (error) {
+    console.warn("Optional profile lookup failed:", error);
   }
 }
 
@@ -147,27 +157,32 @@ async function loadSession() {
   if (!requireConfig()) {
     $("resultCount").textContent = "Setup required";
     $("gifGrid").innerHTML =
-      '<div class="loading-card">Connect your Supabase project to load GIFs. See SETUP.md.</div>';
+      '<div class="loading-card">Connect your Supabase project to load GIFs.</div>';
     return;
   }
 
-  const { data, error } = await supabase.auth.getSession();
+  try {
+    const { data, error } = await supabase.auth.getSession();
 
-  if (error) {
-    toast(error.message);
-    return;
+    if (error) throw error;
+
+    currentUser = data.session?.user || null;
+
+    await refreshAccountUI();
+
+    supabase.auth.onAuthStateChange((_event, session) => {
+      currentUser = session?.user || null;
+      setTimeout(async () => {
+        await refreshAccountUI();
+        renderGifs();
+      }, 0);
+    });
+
+    await loadGifs();
+  } catch (error) {
+    console.error("Session error:", error);
+    toast(error.message || "Unable to load your account.");
   }
-
-  currentUser = data.session?.user || null;
-
-  await refreshAccountUI();
-
-  supabase.auth.onAuthStateChange((_event, session) => {
-    currentUser = session?.user || null;
-    setTimeout(refreshAccountUI, 0);
-  });
-
-  await loadGifs();
 }
 
 // ============================================
@@ -180,27 +195,39 @@ async function loadGifs() {
   $("gifGrid").innerHTML =
     '<div class="loading-card">Loading the collection...</div>';
 
-  const { data, error } = await supabase
-    .from("gifs")
-    .select("id,slug,title,tags,file_url,created_at,user_id,profiles(username)")
-    .order("created_at", { ascending: false })
-    .limit(100);
+  try {
+    // No profiles(username) join. This avoids requiring
+    // a foreign-key relationship between gifs and profiles.
+    const { data, error } = await supabase
+      .from("gifs")
+      .select("id,slug,title,tags,file_url,created_at,user_id")
+      .order("created_at", { ascending: false })
+      .limit(100);
 
-  if (error) {
+    if (error) throw error;
+
+    allGifs = Array.isArray(data) ? data : [];
+
+    renderGifs();
+
+  } catch (error) {
     console.error("GIF loading error:", error);
 
-    $("gifGrid").innerHTML =
-      '<div class="loading-card">Could not load GIFs. Check your database setup.</div>';
+    $("gifGrid").innerHTML = `
+      <div class="loading-card">
+        Could not load GIFs.<br>
+        ${escapeHTML(error.message || "Database error")}
+      </div>
+    `;
 
     $("resultCount").textContent = "Connection issue";
-    return;
+    $("emptyState").classList.add("hidden");
   }
-
-  allGifs = data || [];
-  renderGifs();
 }
 
 function renderGifs() {
+  if (!$("gifGrid")) return;
+
   const term = $("searchInput").value.trim().toLowerCase();
 
   let list = [...allGifs];
@@ -218,15 +245,14 @@ function renderGifs() {
   }
 
   if (term) {
-    list = list.filter(gif =>
-      (
-        gif.title +
-        " " +
-        (gif.tags || []).join(" ") +
-        " " +
-        (gif.profiles?.username || "")
-      ).toLowerCase().includes(term)
-    );
+    list = list.filter(gif => {
+      const searchable = [
+        gif.title || "",
+        ...(Array.isArray(gif.tags) ? gif.tags : [])
+      ].join(" ").toLowerCase();
+
+      return searchable.includes(term);
+    });
   }
 
   $("resultCount").textContent =
@@ -239,42 +265,66 @@ function renderGifs() {
         ? "Recently added"
         : "Trending GIFs";
 
-  $("gifGrid").innerHTML = list.map(gif => `
-    <article class="gif-card">
-      <a
-        href="${getGifUrl(gif.slug)}"
-        aria-label="Open ${escapeHTML(gif.title)}"
-        style="text-decoration:none;color:inherit"
-      >
-        <div class="gif-image">
-          <img
-            loading="lazy"
-            src="${escapeHTML(gif.file_url)}"
-            alt="${escapeHTML(gif.title)}"
-          >
-          <span class="gif-badge">GIF</span>
+  $("gifGrid").innerHTML = list.map(gif => {
+    const title = escapeHTML(gif.title || "Untitled GIF");
+    const image = escapeHTML(gif.file_url || "");
+    const slug = escapeHTML(gif.slug || "");
+
+    if (!image || !slug) return "";
+
+    return `
+      <article class="gif-card">
+
+        <a
+          href="${getGifUrl(slug)}"
+          aria-label="Open ${title}"
+          style="text-decoration:none;color:inherit"
+        >
+          <div class="gif-image">
+
+            <img
+              loading="lazy"
+              src="${image}"
+              alt="${title}"
+              onerror="this.style.display='none'"
+            >
+
+            <span class="gif-badge">GIF</span>
+
+          </div>
+        </a>
+
+        <div class="gif-info">
+
+          <div class="gif-title">${title}</div>
+
+          <div class="gif-creator">
+            by Loop user
+          </div>
+
+          <div class="gif-actions">
+
+            <button
+              class="mini-btn"
+              data-copy="${slug}"
+            >
+              Copy link
+            </button>
+
+            <button
+              class="mini-btn"
+              data-embed="${slug}"
+            >
+              Embed
+            </button>
+
+          </div>
+
         </div>
-      </a>
 
-      <div class="gif-info">
-        <div class="gif-title">${escapeHTML(gif.title)}</div>
-
-        <div class="gif-creator">
-          by ${escapeHTML(gif.profiles?.username || "Loop user")}
-        </div>
-
-        <div class="gif-actions">
-          <button class="mini-btn" data-copy="${escapeHTML(gif.slug)}">
-            Copy link
-          </button>
-
-          <button class="mini-btn" data-embed="${escapeHTML(gif.slug)}">
-            Embed
-          </button>
-        </div>
-      </div>
-    </article>
-  `).join("");
+      </article>
+    `;
+  }).join("");
 
   $("emptyState").classList.toggle("hidden", list.length > 0);
   $("gifGrid").classList.toggle("hidden", list.length === 0);
@@ -333,6 +383,11 @@ async function publishGif(file, title, tags) {
     .from(BUCKET)
     .getPublicUrl(path);
 
+  if (!publicData?.publicUrl) {
+    await supabase.storage.from(BUCKET).remove([path]);
+    throw new Error("Could not create the public GIF URL.");
+  }
+
   const { error: insertError } = await supabase
     .from("gifs")
     .insert({
@@ -355,10 +410,12 @@ async function publishGif(file, title, tags) {
 function openUpload() {
   if (!currentUser) {
     openAuth();
+
     setMessage(
       "authMessage",
       "Log in or create an account to upload GIFs."
     );
+
     return;
   }
 
@@ -374,6 +431,19 @@ function openUpload() {
 
 function setSelectedFile(file) {
   if (!file) return;
+
+  if (
+    file.type !== "image/gif" &&
+    !file.name.toLowerCase().endsWith(".gif")
+  ) {
+    setMessage("uploadMessage", "Please select a GIF file.", true);
+    return;
+  }
+
+  if (file.size > MAX_FILE_SIZE) {
+    setMessage("uploadMessage", "This GIF is larger than 20 MB.", true);
+    return;
+  }
 
   selectedFile = file;
 
@@ -433,31 +503,34 @@ $("authForm").addEventListener("submit", async event => {
 
         await refreshAccountUI();
         await loadGifs();
+
       } else {
         setMessage(
           "authMessage",
           "Check your email to confirm your account, then log in."
         );
       }
+
     } else {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password
       });
 
       if (error) throw error;
 
+      currentUser = data.user;
+
       closeModal("authModal");
       toast("You're logged in");
-
-      const { data } = await supabase.auth.getUser();
-      currentUser = data.user;
 
       await refreshAccountUI();
       await loadGifs();
     }
+
   } catch (error) {
     setMessage("authMessage", error.message, true);
+
   } finally {
     $("authSubmit").disabled = false;
   }
@@ -472,7 +545,12 @@ $("logoutBtn").addEventListener("click", async () => {
   }
 
   currentUser = null;
+  currentProfile = null;
   filterMode = "all";
+
+  document.querySelectorAll(".chip").forEach(chip => {
+    chip.classList.toggle("active", chip.dataset.filter === "all");
+  });
 
   toast("Logged out");
 
@@ -505,8 +583,15 @@ $("dropZone").addEventListener("dragover", event => {
   $("dropZone").style.borderColor = "var(--accent)";
 });
 
+$("dropZone").addEventListener("dragleave", () => {
+  $("dropZone").style.borderColor = "";
+});
+
 $("dropZone").addEventListener("drop", event => {
   event.preventDefault();
+
+  $("dropZone").style.borderColor = "";
+
   setSelectedFile(event.dataTransfer.files[0]);
 });
 
@@ -544,7 +629,6 @@ $("uploadForm").addEventListener("submit", async event => {
 
     await loadGifs();
 
-    // NEW GIF ROUTE
     window.location.href = getGifUrl(slug);
 
   } catch (error) {
@@ -555,6 +639,7 @@ $("uploadForm").addEventListener("submit", async event => {
       error.message || "Upload failed.",
       true
     );
+
   } finally {
     $("uploadSubmit").disabled = false;
     $("uploadSubmit").textContent = "Publish GIF";
