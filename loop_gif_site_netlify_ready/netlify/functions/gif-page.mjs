@@ -2,6 +2,10 @@
 export default async (request, context) => {
   const slug = context.params.slug;
 
+  // ==========================================
+  // SUPABASE CONFIGURATION
+  // ==========================================
+
   const base =
     (typeof Netlify !== "undefined"
       ? Netlify.env.get("SUPABASE_URL")
@@ -20,9 +24,23 @@ export default async (request, context) => {
     });
   }
 
+  if (!slug || !/^[a-zA-Z0-9_-]+$/.test(slug)) {
+    return new Response("Invalid GIF link.", {
+      status: 400
+    });
+  }
+
+  // ==========================================
+  // FETCH GIF FROM SUPABASE
+  // ==========================================
+
   const endpoint = new URL("/rest/v1/gifs", base);
 
-  endpoint.searchParams.set("select", "slug,title,file_url");
+  endpoint.searchParams.set(
+    "select",
+    "slug,title,file_url"
+  );
+
   endpoint.searchParams.set("slug", `eq.${slug}`);
   endpoint.searchParams.set("limit", "1");
 
@@ -32,24 +50,60 @@ export default async (request, context) => {
     const response = await fetch(endpoint, {
       headers: {
         apikey: key,
-        Authorization: `Bearer ${key}`
+        Authorization: `Bearer ${key}`,
+        Accept: "application/json"
       }
     });
 
+    const responseText = await response.text();
+
     if (!response.ok) {
-      return new Response("Unable to load this GIF right now.", {
-        status: 502
-      });
+      console.error(
+        "Supabase request failed:",
+        response.status,
+        responseText
+      );
+
+      return new Response(
+        `Unable to load GIF. Supabase returned HTTP ${response.status}. ${responseText}`,
+        {
+          status: 502,
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8",
+            "Cache-Control": "no-store"
+          }
+        }
+      );
     }
 
-    const rows = await response.json();
-    gif = rows[0];
+    let rows;
+
+    try {
+      rows = JSON.parse(responseText);
+    } catch {
+      throw new Error("Supabase returned invalid JSON.");
+    }
+
+    gif = Array.isArray(rows) ? rows[0] : null;
 
   } catch (error) {
-    return new Response("Unable to load this GIF right now.", {
-      status: 502
-    });
+    console.error("GIF page error:", error);
+
+    return new Response(
+      `GIF loading error: ${error.message}`,
+      {
+        status: 502,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-store"
+        }
+      }
+    );
   }
+
+  // ==========================================
+  // CHECK GIF
+  // ==========================================
 
   if (!gif || !gif.file_url) {
     return new Response("GIF not found.", {
@@ -57,19 +111,36 @@ export default async (request, context) => {
     });
   }
 
+  // ==========================================
+  // VALIDATE IMAGE URL
+  // ==========================================
+
   let imageUrl;
 
   try {
     imageUrl = new URL(gif.file_url);
 
     if (imageUrl.protocol !== "https:") {
-      throw new Error("Invalid image URL");
+      throw new Error("GIF URL must use HTTPS.");
     }
-  } catch {
+
+    if (imageUrl.hostname !== new URL(base).hostname) {
+      throw new Error("GIF URL does not belong to the configured Supabase project.");
+    }
+
+  } catch (error) {
+    console.error("Invalid GIF URL:", error);
+
     return new Response("Invalid GIF URL.", {
       status: 500
     });
   }
+
+  // ==========================================
+  // GIF-ONLY EMBED PAGE
+  // ==========================================
+
+  const safeImageUrl = imageUrl.href.replace(/&/g, "&amp;");
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -77,17 +148,18 @@ export default async (request, context) => {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
+  <meta name="robots" content="index, follow">
+
   <meta property="og:type" content="website">
-  <meta property="og:image" content="${imageUrl.href}">
-  <meta property="og:image:secure_url" content="${imageUrl.href}">
+  <meta property="og:site_name" content="Loop">
+  <meta property="og:image" content="${safeImageUrl}">
+  <meta property="og:image:secure_url" content="${safeImageUrl}">
   <meta property="og:image:type" content="image/gif">
-  <meta property="og:image:width" content="480">
-  <meta property="og:image:height" content="360">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="${imageUrl.href}">
+  <meta name="twitter:image" content="${safeImageUrl}">
 
-  <title> </title>
+  <title>Loop GIF</title>
 
   <style>
     * {
@@ -99,22 +171,28 @@ export default async (request, context) => {
     html, body {
       width: 100%;
       height: 100%;
+      min-height: 100%;
       background: #101014;
+    }
+
+    body {
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
     }
 
     img {
       display: block;
-      max-width: 100%;
-      max-height: 100%;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
     }
   </style>
 </head>
+
 <body>
-  <img src="${imageUrl.href}" alt="">
+  <img src="${safeImageUrl}" alt="GIF">
 </body>
 </html>`;
 
@@ -127,6 +205,10 @@ export default async (request, context) => {
     }
   });
 };
+
+// ==========================================
+// NETLIFY ROUTE
+// ==========================================
 
 export const config = {
   path: "/gif/:slug"
