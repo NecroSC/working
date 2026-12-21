@@ -1,6 +1,11 @@
+
 [build]
   publish = "."
   functions = "netlify/functions"
 
 [functions]
   node_bundler = "esbuild"
+
+[[edge_functions]]
+  function = "gif-page"
+  path = "/gif/*"
