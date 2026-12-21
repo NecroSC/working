@@ -1,98 +1,1381 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101014">
-  <title>Loop — GIFs for everything</title>
-  <link rel="stylesheet" href="/styles.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111116">
+<title>Loop — GIFs worth sharing</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+  --bg:#111116;
+  --panel:#191920;
+  --panel2:#22222b;
+  --border:#30303b;
+  --text:#f7f7fa;
+  --muted:#92929e;
+  --accent:#bafa78;
+  --accent2:#d8ffa9;
+}
+
+* {box-sizing:border-box;margin:0;padding:0}
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh;
+}
+button,input {font:inherit}
+button {cursor:pointer}
+.hidden {display:none!important}
+button:disabled {opacity:.5;cursor:not-allowed}
+
+.topbar {
+  min-height:76px;
+  padding:0 6%;
+  display:flex;
+  align-items:center;
+  gap:40px;
+  border-bottom:1px solid #ffffff0c;
+  background:#111116ed;
+  backdrop-filter:blur(18px);
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  text-decoration:none;
+  color:white;
+  font:700 25px 'Space Grotesk';
+  letter-spacing:-1.5px;
+}
+
+.brand-icon {
+  height:35px;
+  width:35px;
+  background:var(--accent);
+  color:#171b11;
+  border-radius:11px;
+  display:grid;
+  place-items:center;
+  font-size:20px;
+}
+
+.search {
+  height:44px;
+  max-width:580px;
+  flex:1;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:0 15px;
+  background:#1c1c24;
+  border:1px solid var(--border);
+  border-radius:12px;
+  transition:.2s;
+}
+
+.search:focus-within {
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px #bafa7812;
+}
+
+.search span {font-size:22px;color:#858591}
+.search input {
+  background:none;
+  border:0;
+  outline:0;
+  color:white;
+  width:100%;
+  font-size:13px;
+}
+.search input::placeholder {color:#777782}
+
+.nav {
+  display:flex;
+  align-items:center;
+  gap:22px;
+  margin-left:auto;
+}
+
+.btn {
+  border:0;
+  border-radius:9px;
+  padding:12px 18px;
+  font-size:12px;
+  font-weight:800;
+  transition:.2s;
+}
+
+.btn-primary {background:var(--accent);color:#171b11}
+.btn-primary:hover {background:var(--accent2);transform:translateY(-2px)}
+.btn-secondary {background:#25252e;border:1px solid #383842;color:white}
+.btn-secondary:hover {background:#30303a}
+
+.btn-text {
+  background:none;
+  border:0;
+  color:#c7c7d0;
+  font-size:12px;
+  font-weight:700;
+}
+.btn-text:hover {color:var(--accent)}
+
+.user-nav {display:flex;align-items:center;gap:15px}
+.avatar {
+  height:34px;
+  width:34px;
+  border-radius:50%;
+  background:var(--accent);
+  color:#171b11;
+  display:grid;
+  place-items:center;
+  font-weight:800;
+  font-size:13px;
+}
+
+.hero {
+  position:relative;
+  overflow:hidden;
+  text-align:center;
+  padding:100px 20px 90px;
+  border-bottom:1px solid #ffffff0c;
+  background:
+    radial-gradient(ellipse at 50% -15%,#bafa7825,transparent 65%),
+    linear-gradient(180deg,#17171d,#111116);
+}
+
+.eyebrow {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:9px;
+  color:var(--accent);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:2px;
+}
+
+.dot {
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--accent);
+}
+
+.hero h1 {
+  font:700 clamp(48px,7vw,86px)/1.05 'Space Grotesk';
+  letter-spacing:-5px;
+  margin:25px 0 16px;
+}
+
+.hero h1 span {color:var(--accent)}
+.hero p {color:#a2a2ad;font-size:15px}
+
+.hero-actions {
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  margin-top:31px;
+}
+
+.hero-bottom {margin-top:30px;color:#74747f;font-size:11px}
+
+.shell {
+  max-width:1380px;
+  margin:auto;
+  padding:65px 35px 100px;
+}
+
+.section-top {
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+}
+
+.section-top h2 {
+  font:700 30px 'Space Grotesk';
+  letter-spacing:-1px;
+  margin-top:9px;
+}
+
+.section-top .eyebrow {
+  justify-content:flex-start;
+  color:#858590;
+}
+
+.count {font-size:11px;color:var(--muted)}
+
+.toolbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  margin:27px 0 24px;
+  flex-wrap:wrap;
+}
+
+.filters {display:flex;gap:8px;flex-wrap:wrap}
+
+.filter {
+  background:#1b1b22;
+  border:1px solid #30303a;
+  color:#aaaab5;
+  padding:9px 16px;
+  border-radius:30px;
+  font-size:11px;
+  font-weight:700;
+}
+
+.filter:hover,.filter.active {
+  background:#bafa7815;
+  border-color:#bafa7870;
+  color:var(--accent);
+}
+
+.sort-label {font-size:11px;color:var(--muted)}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:17px;
+}
+
+.gif-card {
+  background:#191920;
+  border:1px solid #30303a;
+  border-radius:13px;
+  overflow:hidden;
+  transition:.22s;
+  min-width:0;
+}
+
+.gif-card:hover {
+  transform:translateY(-5px);
+  border-color:#555560;
+  box-shadow:0 15px 35px #0005;
+}
+
+.gif-visual {
+  height:205px;
+  background:#25252d;
+  position:relative;
+  overflow:hidden;
+}
+
+.gif-visual img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:.3s;
+}
+
+.gif-card:hover .gif-visual img {transform:scale(1.04)}
+
+.gif-label {
+  position:absolute;
+  bottom:10px;
+  left:10px;
+  background:#000b;
+  padding:5px 8px;
+  border-radius:5px;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+
+.gif-details {padding:14px}
+
+.gif-title {
+  font-size:13px;
+  font-weight:800;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.gif-author {font-size:10px;color:var(--muted);margin-top:5px}
+.gif-buttons {display:flex;gap:7px;margin-top:13px}
+
+.mini {
+  flex:1;
+  background:#25252d;
+  border:1px solid #383842;
+  color:#dddde4;
+  padding:8px 5px;
+  border-radius:7px;
+  font-size:10px;
+  font-weight:700;
+}
+
+.mini:hover {border-color:var(--accent);color:var(--accent)}
+
+.loading,.empty {
+  text-align:center;
+  padding:75px 20px;
+  border:1px dashed #383842;
+  border-radius:13px;
+  color:var(--muted);
+  font-size:13px;
+  grid-column:1/-1;
+}
+
+.empty h3 {
+  font:700 24px 'Space Grotesk';
+  color:white;
+  margin:15px 0 8px;
+}
+
+.empty p {margin-bottom:20px}
+.empty-symbol {font-size:35px;color:var(--accent)}
+
+footer {
+  border-top:1px solid #ffffff10;
+  padding:28px 6%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:#777782;
+  font-size:11px;
+  gap:20px;
+}
+
+footer .brand {font-size:20px}
+footer .brand-icon {width:28px;height:28px;font-size:16px}
+
+.overlay {
+  position:fixed;
+  inset:0;
+  background:#000c;
+  backdrop-filter:blur(9px);
+  z-index:30;
+  display:grid;
+  place-items:center;
+  padding:20px;
+  overflow-y:auto;
+}
+
+.modal {
+  position:relative;
+  width:100%;
+  max-width:450px;
+  background:#1b1b22;
+  border:1px solid #383842;
+  border-radius:19px;
+  padding:35px;
+  box-shadow:0 25px 100px #000a;
+  animation:appear .2s ease;
+}
+
+@keyframes appear {
+  from {opacity:0;transform:translateY(12px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
+.close {
+  position:absolute;
+  right:17px;
+  top:14px;
+  background:none;
+  border:0;
+  color:#888;
+  font-size:27px;
+}
+
+.close:hover {color:white}
+.modal-logo {display:grid;place-items:center;margin-bottom:22px}
+.modal-logo .brand-icon {width:43px;height:43px;font-size:23px}
+.modal .eyebrow {color:#858590}
+
+.modal h2 {
+  font:700 29px 'Space Grotesk';
+  text-align:center;
+  margin-top:11px;
+}
+
+.subtitle {
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+  margin:9px 0 25px;
+}
+
+.form {display:grid;gap:15px}
+
+.field {
+  display:grid;
+  gap:8px;
+  font-size:11px;
+  color:#c7c7d0;
+  font-weight:700;
+}
+
+.field input {
+  background:#111116;
+  border:1px solid #383842;
+  border-radius:9px;
+  padding:13px;
+  color:white;
+  outline:none;
+  width:100%;
+  font-size:12px;
+}
+
+.field input:focus {
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px #bafa7810;
+}
+
+.full {width:100%;margin-top:5px}
+
+.message {
+  text-align:center;
+  font-size:11px;
+  line-height:1.5;
+  min-height:17px;
+  margin-top:12px;
+  color:var(--accent);
+}
+
+.switch {
+  text-align:center;
+  color:#90909b;
+  font-size:11px;
+  margin-top:19px;
+}
+
+.switch button {
+  background:none;
+  border:0;
+  color:var(--accent);
+  font-weight:800;
+  margin-left:4px;
+}
+
+.upload-modal {max-width:510px}
+.upload-modal h2 {text-align:left}
+.upload-modal .subtitle {text-align:left}
+
+.drop {
+  min-height:155px;
+  background:#121218;
+  border:1px dashed #555560;
+  border-radius:12px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.drop:hover,.drop.drag {
+  border-color:var(--accent);
+  background:#bafa7808;
+}
+
+.drop-icon {
+  width:43px;
+  height:43px;
+  border-radius:12px;
+  background:#bafa7817;
+  color:var(--accent);
+  display:grid;
+  place-items:center;
+  font-size:25px;
+}
+
+.drop strong {font-size:12px}
+.drop small {font-size:10px;color:#858590}
+
+.preview {
+  background:#111;
+  border-radius:10px;
+  max-height:180px;
+  overflow:hidden;
+  text-align:center;
+}
+
+.preview img {max-height:180px;max-width:100%}
+
+.toast {
+  position:fixed;
+  z-index:60;
+  bottom:25px;
+  left:50%;
+  transform:translate(-50%,20px);
+  opacity:0;
+  pointer-events:none;
+  background:var(--accent);
+  color:#171b11;
+  padding:13px 20px;
+  border-radius:9px;
+  font-size:12px;
+  font-weight:800;
+  transition:.2s;
+  white-space:nowrap;
+}
+
+.toast.show {opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:1000px) {
+  .grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .topbar {gap:22px}
+}
+
+@media(max-width:700px) {
+  .topbar {
+    min-height:68px;
+    padding:13px 17px;
+    gap:13px;
+    flex-wrap:wrap;
+  }
+  .search {order:3;flex-basis:100%;max-width:none}
+  .nav {gap:12px}
+  .hero {padding:75px 17px}
+  .hero h1 {letter-spacing:-3px}
+  .shell {padding:45px 17px 70px}
+  .grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .gif-visual {height:150px}
+  .section-top h2 {font-size:24px}
+  footer {flex-wrap:wrap;padding:25px 18px}
+}
+
+@media(max-width:420px) {
+  .grid {grid-template-columns:1fr}
+  .gif-visual {height:200px}
+  .hero-actions {flex-direction:column;max-width:240px;margin:28px auto 0}
+  .modal {padding:27px 21px}
+}
+</style>
 </head>
+
 <body>
-  <header class="topbar">
-    <a class="brand" href="/"><span class="brand-mark">L</span><span>loop</span></a>
-    <div class="search-wrap"><span class="search-icon">⌕</span><input id="searchInput" placeholder="Search GIFs..." autocomplete="off"></div>
-    <nav class="nav-actions">
-      <button class="text-btn" id="uploadNav">Upload</button>
-      <button class="primary-btn small" id="authNav">Log in</button>
-      <div class="account-menu hidden" id="accountMenu">
-        <button class="text-btn" id="profileNav">My GIFs</button>
-        <button class="text-btn" id="logoutBtn">Log out</button>
-      </div>
-    </nav>
-  </header>
 
-  <main class="shell">
-    <section class="hero">
-      <div class="eyebrow"><span class="live-dot"></span> THE INTERNET'S REACTION LIBRARY</div>
-      <h1>Say it with a <span>GIF.</span></h1>
-      <p>Find the perfect loop, or upload one of your own.</p>
-      <div class="hero-actions">
-        <button class="primary-btn" id="exploreBtn">Explore GIFs <span>↗</span></button>
-        <button class="secondary-btn" id="heroUpload">Upload a GIF</button>
-      </div>
-      <div class="hero-note">A home for every reaction, moment, and loop.</div>
-    </section>
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-icon">L</span>loop
+  </a>
 
-    <section class="section-head" id="gallery">
-      <div><div class="eyebrow muted">THE COMMUNITY COLLECTION</div><h2 id="galleryTitle">Trending GIFs</h2></div>
-      <div class="result-count" id="resultCount">Loading GIFs...</div>
-    </section>
-
-    <div class="chips">
-      <button class="chip active" data-filter="all">All GIFs</button>
-      <button class="chip" data-filter="recent">Recently added</button>
-      <button class="chip" data-filter="mine">My uploads</button>
-    </div>
-
-    <section class="gif-grid" id="gifGrid">
-      <div class="loading-card">Loading the collection...</div>
-    </section>
-    <div class="empty-state hidden" id="emptyState">
-      <div class="empty-icon">↗</div><h3>No GIFs found</h3><p>Try another search, or be the first to upload one.</p>
-      <button class="primary-btn" id="emptyUpload">Upload a GIF</button>
-    </div>
-  </main>
-
-  <footer><a class="brand footer-brand" href="/"><span class="brand-mark">L</span><span>loop</span></a><span>Made for the moments words can't explain.</span><span>© <span id="year"></span> Loop</span></footer>
-
-  <div class="modal-backdrop hidden" id="authModal">
-    <section class="modal">
-      <button class="modal-close" data-close="authModal">×</button>
-      <div class="modal-brand"><span class="brand-mark">L</span></div>
-      <div class="eyebrow muted">YOUR LOOP ACCOUNT</div>
-      <h2 id="authTitle">Welcome back.</h2><p class="modal-sub" id="authSubtitle">Log in to upload and save your GIFs.</p>
-      <form id="authForm">
-        <label>Email address<input type="email" id="authEmail" required placeholder="you@example.com"></label>
-        <label>Password<input type="password" id="authPassword" minlength="6" required placeholder="At least 6 characters"></label>
-        <label id="usernameField" class="hidden">Username<input type="text" id="authUsername" maxlength="24" placeholder="Choose a username"></label>
-        <button class="primary-btn full" id="authSubmit" type="submit">Log in</button>
-      </form>
-      <div class="form-message" id="authMessage"></div>
-      <p class="switch-auth"><span id="switchText">New to Loop?</span> <button id="switchAuth">Create an account</button></p>
-    </section>
+  <div class="search">
+    <span>⌕</span>
+    <input id="search" placeholder="Search GIFs, reactions, and more...">
   </div>
 
-  <div class="modal-backdrop hidden" id="uploadModal">
-    <section class="modal upload-modal">
-      <button class="modal-close" data-close="uploadModal">×</button>
-      <div class="eyebrow muted">ADD TO THE COLLECTION</div>
-      <h2>Upload a GIF.</h2><p class="modal-sub">Share a loop with everyone. GIF files only, up to 20 MB.</p>
-      <form id="uploadForm">
-        <label class="drop-zone" id="dropZone">
-          <input type="file" id="gifFile" accept="image/gif,.gif" hidden>
-          <span class="upload-symbol">↑</span><strong id="filePrompt">Choose a GIF or drop it here</strong><small>Animated GIF · Maximum 20 MB</small>
-        </label>
-        <div class="preview-wrap hidden" id="previewWrap"><img id="gifPreview" alt="GIF preview"></div>
-        <label>GIF title<input id="gifTitle" maxlength="80" required placeholder="Give your GIF a name"></label>
-        <label>Tags <input id="gifTags" maxlength="120" placeholder="funny, reaction, cat (comma separated)"></label>
-        <button class="primary-btn full" type="submit" id="uploadSubmit">Publish GIF</button>
-      </form>
-      <div class="form-message" id="uploadMessage"></div>
-    </section>
+  <nav class="nav">
+    <button class="btn-text" id="uploadNav">Upload</button>
+    <button class="btn btn-primary" id="loginNav">Log in</button>
+
+    <div class="user-nav hidden" id="userNav">
+      <span class="avatar" id="avatar">U</span>
+      <button class="btn-text" id="myGifs">My GIFs</button>
+      <button class="btn-text" id="logout">Log out</button>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">
+    <span class="dot"></span>
+    THE COMMUNITY GIF LIBRARY
   </div>
 
-  <div class="toast" id="toast"></div>
-  <script type="module" src="/app.js"></script>
+  <h1>Make a moment<br><span>loop forever.</span></h1>
+
+  <p>Discover reactions, share your favorites, and create your own collection.</p>
+
+  <div class="hero-actions">
+    <button class="btn btn-primary" id="explore">Explore GIFs ↗</button>
+    <button class="btn btn-secondary" id="heroUpload">Upload your GIF</button>
+  </div>
+
+  <div class="hero-bottom">A place for every reaction, moment, and loop.</div>
+</section>
+
+<main class="shell" id="gallery">
+  <div class="section-top">
+    <div>
+      <div class="eyebrow">THE COMMUNITY COLLECTION</div>
+      <h2 id="heading">Explore GIFs</h2>
+    </div>
+    <span class="count" id="count">Connecting...</span>
+  </div>
+
+  <div class="toolbar">
+    <div class="filters">
+      <button class="filter active" data-filter="all">All GIFs</button>
+      <button class="filter" data-filter="recent">Recently added</button>
+      <button class="filter" data-filter="mine">My uploads</button>
+    </div>
+    <span class="sort-label">Updated as the community uploads</span>
+  </div>
+
+  <section class="grid" id="grid">
+    <div class="loading">Loading GIF collection...</div>
+  </section>
+
+  <div class="empty hidden" id="empty">
+    <div class="empty-symbol">↗</div>
+    <h3>Nothing here yet</h3>
+    <p>Try a different search, or upload the first GIF.</p>
+    <button class="btn btn-primary" id="emptyUpload">Upload a GIF</button>
+  </div>
+</main>
+
+<footer>
+  <a class="brand" href="/">
+    <span class="brand-icon">L</span>loop
+  </a>
+  <span>Made for the moments words can't explain.</span>
+  <span>© <span id="year"></span> Loop</span>
+</footer>
+
+<div class="overlay hidden" id="authModal">
+  <section class="modal">
+    <button class="close" data-close="authModal">×</button>
+
+    <div class="modal-logo">
+      <span class="brand-icon">L</span>
+    </div>
+
+    <div class="eyebrow">YOUR LOOP ACCOUNT</div>
+
+    <h2 id="authTitle">Welcome back.</h2>
+
+    <p class="subtitle" id="authSubtitle">
+      Log in to upload and share your GIFs.
+    </p>
+
+    <form class="form" id="authForm">
+      <label class="field">
+        Email address
+        <input id="email" type="email" placeholder="you@example.com" required>
+      </label>
+
+      <label class="field">
+        Password
+        <input id="password" type="password" minlength="6" placeholder="At least 6 characters" required>
+      </label>
+
+      <label class="field hidden" id="usernameField">
+        Username
+        <input id="username" maxlength="24" placeholder="Choose a username">
+      </label>
+
+      <button class="btn btn-primary full" id="authSubmit">Log in</button>
+    </form>
+
+    <div class="message" id="authMessage"></div>
+
+    <div class="switch">
+      <span id="switchText">New to Loop?</span>
+      <button id="switchAuth">Create an account</button>
+    </div>
+  </section>
+</div>
+
+<div class="overlay hidden" id="uploadModal">
+  <section class="modal upload-modal">
+    <button class="close" data-close="uploadModal">×</button>
+
+    <div class="eyebrow">ADD TO THE COLLECTION</div>
+    <h2>Share your GIF.</h2>
+
+    <p class="subtitle">
+      Upload an animated GIF for everyone to discover.
+      Maximum size: 20 MB.
+    </p>
+
+    <form class="form" id="uploadForm">
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".gif,image/gif" hidden>
+        <span class="drop-icon">↑</span>
+        <strong id="fileName">Choose a GIF or drop it here</strong>
+        <small>Animated GIF · Maximum 20 MB</small>
+      </label>
+
+      <div class="preview hidden" id="preview">
+        <img id="previewImg" alt="GIF preview">
+      </div>
+
+      <label class="field">
+        GIF title
+        <input id="title" maxlength="80" required placeholder="Give your GIF a name">
+      </label>
+
+      <label class="field">
+        Tags
+        <input id="tags" maxlength="120" placeholder="funny, reaction, gaming">
+      </label>
+
+      <button class="btn btn-primary full" id="publish">Publish GIF</button>
+    </form>
+
+    <div class="message" id="uploadMessage"></div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL = "https://wivtksrlwccvgjtzhqvb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_B_H0joJ3jYapm-FckKJCGQ_upKgEUtg";
+
+const BUCKET = "gif-files";
+const MAX_SIZE = 20 * 1024 * 1024;
+
+const $ = id => document.getElementById(id);
+
+const db = window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
+
+let user = null;
+let gifs = [];
+let filter = "all";
+let mode = "login";
+let selectedFile = null;
+let previewURL = null;
+let authSubscription = null;
+
+function toast(text) {
+  const el = $("toast");
+  el.textContent = text;
+  el.classList.add("show");
+
+  clearTimeout(window.loopToastTimer);
+
+  window.loopToastTimer = setTimeout(() => {
+    el.classList.remove("show");
+  }, 2600);
+}
+
+function message(id, text, error = false) {
+  $(id).textContent = text;
+  $(id).style.color = error ? "#ff7777" : "var(--accent)";
+}
+
+function show(id) {
+  $(id).classList.remove("hidden");
+}
+
+function hide(id) {
+  $(id).classList.add("hidden");
+}
+
+function safe(value = "") {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[char]));
+}
+
+function makeSlug() {
+  const chars = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+  return Array.from(
+    {length: 8},
+    () => chars[Math.floor(Math.random() * chars.length)]
+  ).join("");
+}
+
+function gifPageUrl(slug) {
+  return `${location.origin}/gif/${encodeURIComponent(slug)}`;
+}
+
+function configCheck() {
+  if (!db) {
+    toast("Supabase is unavailable.");
+    return false;
+  }
+
+  return true;
+}
+
+function openAuth() {
+  mode = "login";
+  updateAuth();
+  show("authModal");
+}
+
+function updateAuth() {
+  const signup = mode === "signup";
+
+  $("authTitle").textContent = signup
+    ? "Create your account."
+    : "Welcome back.";
+
+  $("authSubtitle").textContent = signup
+    ? "Join Loop and start sharing your GIFs."
+    : "Log in to upload and share your GIFs.";
+
+  $("authSubmit").textContent = signup
+    ? "Create account"
+    : "Log in";
+
+  $("switchText").textContent = signup
+    ? "Already have an account?"
+    : "New to Loop?";
+
+  $("switchAuth").textContent = signup
+    ? "Log in"
+    : "Create an account";
+
+  $("usernameField").classList.toggle("hidden", !signup);
+  $("username").required = signup;
+
+  message("authMessage", "");
+}
+
+async function refreshUser() {
+  $("loginNav").classList.toggle("hidden", !!user);
+  $("userNav").classList.toggle("hidden", !user);
+
+  if (user) {
+    const name =
+      user.user_metadata?.username ||
+      user.email?.split("@")[0] ||
+      "User";
+
+    $("avatar").textContent = name.charAt(0).toUpperCase();
+    $("avatar").title = name;
+  }
+}
+
+async function loadSession() {
+  if (!configCheck()) {
+    $("count").textContent = "Setup required";
+    $("grid").innerHTML =
+      '<div class="loading">Supabase could not be initialized.</div>';
+    return;
+  }
+
+  const {data, error} = await db.auth.getSession();
+
+  if (error) {
+    toast(error.message);
+    return;
+  }
+
+  user = data.session?.user || null;
+
+  await refreshUser();
+  await loadGifs();
+
+  if (!authSubscription) {
+    const {data: subscriptionData} = db.auth.onAuthStateChange(
+      (_event, session) => {
+        user = session?.user || null;
+
+        setTimeout(async () => {
+          await refreshUser();
+          await loadGifs();
+        }, 0);
+      }
+    );
+
+    authSubscription = subscriptionData.subscription;
+  }
+}
+
+async function loadGifs() {
+  if (!configCheck()) return;
+
+  $("grid").innerHTML =
+    '<div class="loading">Loading GIF collection...</div>';
+
+  const {data, error} = await db
+    .from("gifs")
+    .select("id,slug,title,tags,file_url,created_at,user_id")
+    .order("created_at", {ascending:false})
+    .limit(100);
+
+  if (error) {
+    console.error("GIF loading error:", error);
+
+    $("grid").innerHTML =
+      '<div class="loading">Unable to load GIFs. Check your Supabase database permissions.</div>';
+
+    $("count").textContent = "Connection error";
+    return;
+  }
+
+  gifs = data || [];
+  render();
+}
+
+function render() {
+  const term = $("search").value.trim().toLowerCase();
+
+  let list = [...gifs];
+
+  if (filter === "recent") {
+    list.sort((a, b) =>
+      new Date(b.created_at) - new Date(a.created_at)
+    );
+  }
+
+  if (filter === "mine") {
+    list = list.filter(g => user && g.user_id === user.id);
+  }
+
+  if (term) {
+    list = list.filter(g =>
+      (
+        g.title + " " +
+        (g.tags || []).join(" ")
+      ).toLowerCase().includes(term)
+    );
+  }
+
+  $("count").textContent =
+    list.length + " GIF" + (list.length === 1 ? "" : "s");
+
+  $("heading").textContent =
+    filter === "mine"
+      ? "My uploads"
+      : filter === "recent"
+        ? "Recently added"
+        : "Explore GIFs";
+
+  $("grid").innerHTML = list.map(g => {
+    const creator = g.user_id === user?.id
+      ? user?.user_metadata?.username || "You"
+      : "Loop user";
+
+    return `
+      <article class="gif-card">
+        <a href="${gifPageUrl(g.slug)}"
+           style="text-decoration:none;color:inherit">
+          <div class="gif-visual">
+            <img loading="lazy"
+                 src="${safe(g.file_url)}"
+                 alt="${safe(g.title)}">
+            <span class="gif-label">GIF</span>
+          </div>
+        </a>
+
+        <div class="gif-details">
+          <div class="gif-title">${safe(g.title)}</div>
+          <div class="gif-author">by ${safe(creator)}</div>
+
+          <div class="gif-buttons">
+            <button class="mini" data-copy="${safe(g.slug)}">
+              Copy link
+            </button>
+
+            <button class="mini" data-embed="${safe(g.slug)}">
+              Copy embed
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  $("empty").classList.toggle("hidden", list.length !== 0);
+  $("grid").classList.toggle("hidden", list.length === 0);
+}
+
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("Copied to clipboard!");
+  } catch {
+    const input = document.createElement("textarea");
+    input.value = text;
+    document.body.appendChild(input);
+    input.select();
+
+    const success = document.execCommand("copy");
+    input.remove();
+
+    toast(success ? "Copied to clipboard!" : "Copy failed.");
+  }
+}
+
+function openUpload() {
+  if (!user) {
+    openAuth();
+    message("authMessage", "Log in or create an account to upload GIFs.");
+    return;
+  }
+
+  selectedFile = null;
+
+  $("uploadForm").reset();
+  hide("preview");
+
+  $("fileName").textContent = "Choose a GIF or drop it here";
+
+  message("uploadMessage", "");
+  show("uploadModal");
+}
+
+function chooseFile(file) {
+  if (!file) return;
+
+  if (
+    file.type !== "image/gif" &&
+    !file.name.toLowerCase().endsWith(".gif")
+  ) {
+    message("uploadMessage", "Please select a GIF file.", true);
+    return;
+  }
+
+  if (file.size > MAX_SIZE) {
+    message("uploadMessage", "This GIF is larger than 20 MB.", true);
+    return;
+  }
+
+  selectedFile = file;
+
+  $("fileName").textContent = file.name;
+
+  if (previewURL) {
+    URL.revokeObjectURL(previewURL);
+  }
+
+  previewURL = URL.createObjectURL(file);
+  $("previewImg").src = previewURL;
+
+  show("preview");
+  message("uploadMessage", "");
+}
+
+async function publish() {
+  if (!user) {
+    throw new Error("Log in before uploading.");
+  }
+
+  if (!selectedFile) {
+    throw new Error("Choose a GIF first.");
+  }
+
+  if (
+    selectedFile.type !== "image/gif" &&
+    !selectedFile.name.toLowerCase().endsWith(".gif")
+  ) {
+    throw new Error("Only GIF files are supported.");
+  }
+
+  if (selectedFile.size > MAX_SIZE) {
+    throw new Error("The GIF must be smaller than 20 MB.");
+  }
+
+  const short = makeSlug();
+  const path = `${user.id}/${crypto.randomUUID()}.gif`;
+
+  const {error: uploadError} = await db.storage
+    .from(BUCKET)
+    .upload(path, selectedFile, {
+      contentType: "image/gif",
+      cacheControl: "31536000",
+      upsert: false
+    });
+
+  if (uploadError) throw uploadError;
+
+  const {data: publicData} = db.storage
+    .from(BUCKET)
+    .getPublicUrl(path);
+
+  const tags = $("tags").value
+    .split(",")
+    .map(x => x.trim().toLowerCase())
+    .filter(Boolean)
+    .slice(0, 10);
+
+  const {error: insertError} = await db.from("gifs").insert({
+    slug: short,
+    title: $("title").value.trim(),
+    tags,
+    user_id: user.id,
+    file_path: path,
+    file_url: publicData.publicUrl
+  });
+
+  if (insertError) {
+    const {error: cleanupError} = await db.storage
+      .from(BUCKET)
+      .remove([path]);
+
+    if (cleanupError) {
+      console.error("Could not clean up uploaded file:", cleanupError);
+    }
+
+    throw insertError;
+  }
+
+  return short;
+}
+
+/* Navigation */
+
+$("loginNav").addEventListener("click", openAuth);
+
+$("switchAuth").addEventListener("click", () => {
+  mode = mode === "login" ? "signup" : "login";
+  updateAuth();
+});
+
+$("uploadNav").addEventListener("click", openUpload);
+$("heroUpload").addEventListener("click", openUpload);
+$("emptyUpload").addEventListener("click", openUpload);
+
+$("explore").addEventListener("click", () => {
+  $("gallery").scrollIntoView({behavior:"smooth"});
+});
+
+$("myGifs").addEventListener("click", () => {
+  filter = "mine";
+
+  document.querySelectorAll(".filter").forEach(button => {
+    button.classList.toggle("active", button.dataset.filter === "mine");
+  });
+
+  render();
+  $("gallery").scrollIntoView({behavior:"smooth"});
+});
+
+$("logout").addEventListener("click", async () => {
+  if (!configCheck()) return;
+
+  const {error} = await db.auth.signOut();
+
+  if (error) {
+    toast(error.message);
+    return;
+  }
+
+  user = null;
+  filter = "all";
+
+  await refreshUser();
+  render();
+
+  toast("You have logged out.");
+});
+
+/* Authentication */
+
+$("authForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!configCheck()) return;
+
+  const button = $("authSubmit");
+
+  button.disabled = true;
+  message("authMessage", "Connecting...");
+
+  try {
+    const email = $("email").value.trim();
+    const password = $("password").value;
+
+    if (mode === "signup") {
+      const username = $("username").value.trim();
+
+      if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) {
+        throw new Error(
+          "Username must be 3–24 letters, numbers, or underscores."
+        );
+      }
+
+      const {data, error} = await db.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {username}
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.session) {
+        user = data.session.user;
+
+        hide("authModal");
+
+        await refreshUser();
+        await loadGifs();
+
+        toast("Account created!");
+      } else {
+        message(
+          "authMessage",
+          "Check your email to confirm your account, then log in."
+        );
+      }
+    } else {
+      const {data, error} = await db.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      user = data.user;
+
+      hide("authModal");
+
+      await refreshUser();
+      await loadGifs();
+
+      toast("Welcome back!");
+    }
+  } catch (error) {
+    message("authMessage", error.message, true);
+  } finally {
+    button.disabled = false;
+    button.textContent = mode === "signup" ? "Create account" : "Log in";
+  }
+});
+
+/* File selection */
+
+$("file").addEventListener("change", event => {
+  chooseFile(event.target.files[0]);
+});
+
+$("drop").addEventListener("dragover", event => {
+  event.preventDefault();
+  $("drop").classList.add("drag");
+});
+
+$("drop").addEventListener("dragleave", () => {
+  $("drop").classList.remove("drag");
+});
+
+$("drop").addEventListener("drop", event => {
+  event.preventDefault();
+  $("drop").classList.remove("drag");
+
+  chooseFile(event.dataTransfer.files[0]);
+});
+
+/* Upload */
+
+$("uploadForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!configCheck()) return;
+
+  if (!user) {
+    hide("uploadModal");
+    openAuth();
+    return;
+  }
+
+  if (!$("title").value.trim()) {
+    message("uploadMessage", "Enter a GIF title.", true);
+    return;
+  }
+
+  $("publish").disabled = true;
+  $("publish").textContent = "Uploading...";
+
+  try {
+    const short = await publish();
+
+    hide("uploadModal");
+
+    toast("Your GIF is now live!");
+
+    await loadGifs();
+
+    location.href = gifPageUrl(short);
+  } catch (error) {
+    console.error("Upload error:", error);
+
+    message(
+      "uploadMessage",
+      error.message || "Upload failed.",
+      true
+    );
+  } finally {
+    $("publish").disabled = false;
+    $("publish").textContent = "Publish GIF";
+  }
+});
+
+/* Search */
+
+$("search").addEventListener("input", render);
+
+/* Filters */
+
+document.querySelectorAll(".filter").forEach(button => {
+  button.addEventListener("click", () => {
+    filter = button.dataset.filter;
+
+    document.querySelectorAll(".filter").forEach(item => {
+      item.classList.toggle("active", item === button);
+    });
+
+    render();
+  });
+});
+
+/* GIF actions */
+
+$("grid").addEventListener("click", event => {
+  const copyButton = event.target.closest("[data-copy]");
+  const embedButton = event.target.closest("[data-embed]");
+
+  if (copyButton) {
+    copy(gifPageUrl(copyButton.dataset.copy));
+  }
+
+  if (embedButton) {
+    const url = gifPageUrl(embedButton.dataset.embed);
+
+    copy(
+      `<iframe src="${url}" width="480" height="360" frameborder="0" allowfullscreen></iframe>`
+    );
+  }
+});
+
+/* Modals */
+
+document.querySelectorAll("[data-close]").forEach(button => {
+  button.addEventListener("click", () => {
+    hide(button.dataset.close);
+  });
+});
+
+document.querySelectorAll(".overlay").forEach(overlay => {
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) {
+      hide(overlay.id);
+    }
+  });
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    hide("authModal");
+    hide("uploadModal");
+  }
+});
+
+$("year").textContent = new Date().getFullYear();
+
+loadSession();
+</script>
+
 </body>
 </html>
